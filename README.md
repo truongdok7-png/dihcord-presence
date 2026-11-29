@@ -104,3 +104,5 @@ Có thể nhét sẵn `node.exe` vào `bot\node\` để không cần cài Node.j
 - **Không đọc được địa chỉ trang**: `pip install uiautomation`.
 - **Ảnh lớn không hiện**: key ảnh phải trùng tên ảnh đã upload ở Art Assets (ảnh mới có thể mất vài phút mới có hiệu lực).
 - **Bot không bật**: cài Node.js LTS hoặc kiểm tra thư mục `bot` đã đúng chỗ, xem tab **Log bot**.
+
+# Repo được làm lúc rảnh nên chắc chắn có sai sót chỉ dùng với mục đích giải trí. Thanks
