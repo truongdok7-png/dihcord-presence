@@ -1,0 +1,17 @@
+# Cấu hình cá nhân (client_id, link mạng xã hội, từ khóa chặn, vị trí cửa sổ...)
+config.json
+config.json.bak
+*.json.bak
+idle_timeline.json
+background.jpg
+
+# Thư mục bot Nino (repo riêng) và dữ liệu của nó
+bot/
+
+# Build / môi trường
+build/
+dist/
+__pycache__/
+*.pyc
+.venv/
+venv/
