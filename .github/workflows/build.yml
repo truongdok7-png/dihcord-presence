@@ -1,0 +1,81 @@
+name: Build DiscordPresence
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]          # push tag dạng v2.3.0 -> tự tạo Release kèm file zip
+  pull_request:
+  workflow_dispatch:      # cho phép bấm chạy tay trong tab Actions
+
+permissions:
+  contents: write         # cần để tạo Release
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Check syntax
+        run: python -m py_compile main.py
+
+      - name: Read app version
+        id: ver
+        shell: pwsh
+        run: |
+          $m = Select-String -Path main.py -Pattern '^APP_VERSION\s*=\s*"([^"]+)"'
+          $v = $m.Matches[0].Groups[1].Value
+          echo "version=$v" >> $env:GITHUB_OUTPUT
+          echo "APP_VERSION = $v"
+
+      - name: Check tag matches APP_VERSION
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}".TrimStart("v")
+          if ($tag -ne "${{ steps.ver.outputs.version }}") {
+            Write-Error "Tag ($tag) khác APP_VERSION trong main.py (${{ steps.ver.outputs.version }}). Hãy sửa lại cho khớp."
+            exit 1
+          }
+
+      - name: Build exe (PyInstaller)
+        run: pyinstaller --noconfirm DiscordPresence.spec
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $name = "DiscordPresence-v${{ steps.ver.outputs.version }}-windows"
+          New-Item -ItemType Directory -Path "pkg/$name" | Out-Null
+          Copy-Item dist/DiscordPresence.exe "pkg/$name/"
+          Copy-Item config.example.json, README.md "pkg/$name/"
+          if (Test-Path app.ico) { Copy-Item app.ico "pkg/$name/" }
+          Compress-Archive -Path "pkg/$name" -DestinationPath "$name.zip"
+          echo "ZIP_NAME=$name.zip" >> $env:GITHUB_ENV
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DiscordPresence-windows
+          path: ${{ env.ZIP_NAME }}
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ZIP_NAME }}
+          generate_release_notes: true
