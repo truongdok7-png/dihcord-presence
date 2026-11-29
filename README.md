@@ -1,4 +1,4 @@
-# 🎮 Discord Presence
+# Discord Presence
 
 Ứng dụng Windows có giao diện (Tkinter) hiển thị **Rich Presence** lên Discord theo những gì bạn đang xem/nghe, thay thế PreMiD bằng một file `.exe` duy nhất. Có thể chạy kèm bot Discord **Nino** (Node.js) và điều khiển bot ngay trong app.
 
